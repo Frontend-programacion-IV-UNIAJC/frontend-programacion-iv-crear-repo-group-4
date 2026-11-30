@@ -2,9 +2,9 @@
 // [id].astro
 // Una página por imagen: /<id>
 import type { InferGetStaticPropsType } from "astro";
-import Layout from "../layouts/Layout.astro";
-import Etiqueta from "../components/ui/Etiqueta.astro";
-import { obtenerImagenes, nombreCentro } from "../services/api.js";
+import Layout from "../../layouts/Layout.astro";
+import Etiqueta from "../../components/ui/Etiqueta.astro";
+import { obtenerImagenes, nombreCentro } from "../../services/api.js"
 
 // Se ejecuta al construir el sitio: genera una página por cada imagen.
 // Debe pedir LO MISMO que catalogo.astro, o habrá tarjetas sin página.
