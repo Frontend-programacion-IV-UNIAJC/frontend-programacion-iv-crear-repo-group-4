@@ -1,6 +1,7 @@
 ---
 // Paginacion.astro
-// Hoy solo se ve. Cambia de página cuando agreguemos JavaScript.
+// Solo dibuja los botones. El cambio de página lo hace el script de
+// catalogo.astro, que usa data-accion, data-pagina y data-estado-actual.
 interface Props {
   actual?: number;
   total?: number;
@@ -8,53 +9,40 @@ interface Props {
 
 const { actual = 1, total = 3 } = Astro.props;
 
-// Ventana de páginas: primera, última, actual y vecinas; "…" donde hay saltos.
-const visibles = [...new Set([1, total, actual - 1, actual, actual + 1])]
-  .filter((n) => n >= 1 && n <= total)
-  .sort((a, b) => a - b);
-
-const paginas: (number | "…")[] = [];
-let previa = 0;
-for (const n of visibles) {
-  if (n - previa > 1) paginas.push("…");
-  paginas.push(n);
-  previa = n;
-}
+// Todas las páginas: el script cambia de página en el navegador, así que
+// una "ventana" calculada al construir dejaría números sin mostrar.
+const paginas = Array.from({ length: total }, (_, i) => i + 1);
 ---
 
 {total > 1 && (
   <nav class="paginacion" aria-label="Páginas del catálogo">
-    <button class="paginacion__boton" type="button" data-pagina={actual - 1} disabled={actual === 1}>
+    <button class="paginacion__boton" type="button" data-accion="anterior" disabled={actual === 1}>
       Anterior
     </button>
 
     <!-- Móvil: solo el estado -->
     <span class="paginacion__estado">
-      <span class="solo-lectores">Página </span>{actual} de {total}
+      <span class="solo-lectores">Página </span><span data-estado-actual>{actual}</span> de {total}
     </span>
 
-    <!-- Escritorio: números con ventana -->
+    <!-- Escritorio: números -->
     <ol class="paginacion__lista">
       {paginas.map((n) => (
         <li>
-          {n === "…" ? (
-            <span class="paginacion__salto" aria-hidden="true">…</span>
-          ) : (
-            <button
-              class="paginacion__boton paginacion__numero"
-              type="button"
-              data-pagina={n}
-              aria-current={n === actual ? "page" : undefined}
-              aria-label={`Página ${n}`}
-            >
-              {n}
-            </button>
-          )}
+          <button
+            class="paginacion__boton paginacion__numero"
+            type="button"
+            data-pagina={n}
+            aria-current={n === actual ? "page" : undefined}
+            aria-label={`Página ${n}`}
+          >
+            {n}
+          </button>
         </li>
       ))}
     </ol>
 
-    <button class="paginacion__boton" type="button" data-pagina={actual + 1} disabled={actual === total}>
+    <button class="paginacion__boton" type="button" data-accion="siguiente" disabled={actual === total}>
       Siguiente
     </button>
   </nav>
@@ -105,14 +93,6 @@ for (const n of visibles) {
 
   .paginacion__numero {
     padding: 0;
-  }
-
-  .paginacion__salto {
-    display: grid;
-    place-items: center;
-    min-width: 28px;
-    min-height: 44px;
-    color: var(--color-texto-tenue);
   }
 
   .paginacion__boton:hover:not(:disabled) {
