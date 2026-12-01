@@ -1,0 +1,1 @@
+import{n as e,t}from"./favoritos.BVShId4M.js";var n=document.querySelector(`[data-guardar]`),r=n.dataset.id??``,i=n.querySelector(`[data-favorito-icono]`),a=n.querySelector(`[data-favorito-texto]`);function o(e){n.setAttribute(`aria-pressed`,String(e)),i.textContent=e?`♥`:`♡`,a.textContent=e?`Guardado`:`Guardar`}o(e().includes(r)),n.addEventListener(`click`,()=>{o(t(r))});
