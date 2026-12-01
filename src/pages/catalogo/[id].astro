@@ -1,9 +1,11 @@
 ---
 // [id].astro
-// Una página por imagen: /<id>
+// Una página por imagen: /catalogo/<id>
 import type { InferGetStaticPropsType } from "astro";
 import Layout from "../../layouts/Layout.astro";
 import Etiqueta from "../../components/ui/Etiqueta.astro";
+import Boton from "../../components/ui/Boton.astro";
+import Estado from "../../components/ui/Estado.astro";
 import { obtenerImagenes, nombreCentro } from "../../services/api.js"
 
 // Se ejecuta al construir el sitio: genera una página por cada imagen.
@@ -31,6 +33,15 @@ const fechaCorta = fechaValida ? fecha.slice(0, 10) : "Fecha no disponible";
 const texto = descripcion || "Sin descripción disponible.";
 const etiquetas = Array.isArray(keywords) ? keywords : [];
 const resumenMeta = texto.length > 150 ? `${texto.slice(0, 147)}...` : texto;
+
+// Lo que se guarda en favoritos (localStorage) al pulsar "Guardar".
+const favorito = JSON.stringify({
+  id: imagen.id,
+  titulo: tituloFinal,
+  fecha,
+  centro,
+  miniatura,
+});
 
 // ---- Imagen: grande (estimada) -> miniatura -> imagen de reserva ----
 const fallback = `${base}img/fallback.svg`;
@@ -85,7 +96,17 @@ const alErrorImagen =
       </div>
 
       <div class="detalle__info">
-        <h1 class="detalle__titulo">{tituloFinal}</h1>
+        <div class="detalle__cabecera">
+          <h1 class="detalle__titulo">{tituloFinal}</h1>
+          <Boton
+            variante="secundario"
+            data-favorito={favorito}
+            aria-pressed="false"
+          >
+            <span aria-hidden="true" data-favorito-icono>♡</span>
+            <span data-favorito-texto>Guardar</span>
+          </Boton>
+        </div>
 
         <dl class="detalle__datos">
           <div>
@@ -110,11 +131,67 @@ const alErrorImagen =
           </ul>
         )}
 
-        <p class="detalle__descripcion">{texto}</p>
+        {descripcion ? (
+          <>
+            <p class="detalle__descripcion">{descripcion}</p>
+            <Boton href={`${base}catalogo`} variante="secundario">
+              Ver otras imágenes
+            </Boton>
+          </>
+        ) : (
+          <Estado
+            tipo="vacio"
+            titulo="Sin descripción"
+            mensaje="La NASA no publicó una descripción para esta imagen."
+          >
+            <Boton href={`${base}catalogo`} variante="secundario">
+              Ver otras imágenes
+            </Boton>
+          </Estado>
+        )}
       </div>
     </article>
   </div>
 </Layout>
+
+<script>
+  // ♡ Guardar: agrega o quita la imagen de los favoritos (localStorage).
+  const CLAVE = "bitacora-favoritos";
+  const boton = document.querySelector<HTMLButtonElement>("[data-favorito]");
+
+  function leer(): { id: string }[] {
+    try {
+      const datos = JSON.parse(localStorage.getItem(CLAVE) ?? "[]");
+      return Array.isArray(datos) ? datos : [];
+    } catch {
+      return [];
+    }
+  }
+
+  if (boton) {
+    const imagen = JSON.parse(boton.dataset.favorito ?? "{}");
+    const icono = boton.querySelector("[data-favorito-icono]");
+    const texto = boton.querySelector("[data-favorito-texto]");
+
+    function pintar(guardado: boolean) {
+      boton!.setAttribute("aria-pressed", String(guardado));
+      if (icono) icono.textContent = guardado ? "♥" : "♡";
+      if (texto) texto.textContent = guardado ? "Guardado" : "Guardar";
+    }
+
+    pintar(leer().some((f) => f.id === imagen.id));
+
+    boton.addEventListener("click", () => {
+      const favoritos = leer();
+      const yaEsta = favoritos.some((f) => f.id === imagen.id);
+      const nuevos = yaEsta
+        ? favoritos.filter((f) => f.id !== imagen.id)
+        : [...favoritos, imagen];
+      localStorage.setItem(CLAVE, JSON.stringify(nuevos));
+      pintar(!yaEsta);
+    });
+  }
+</script>
 
 <style>
   .detalle__volver {
@@ -175,7 +252,19 @@ const alErrorImagen =
     min-width: 0;
   }
 
+  /* Título y botón Guardar en la misma fila; en 320 px el botón baja */
+  .detalle__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    margin-bottom: var(--esp-3);
+  }
+
   .detalle__titulo {
+    flex: 1 1 14rem;
+    margin: 0;
     overflow-wrap: anywhere;
   }
 
