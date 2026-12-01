@@ -194,19 +194,38 @@ const alErrorImagen =
 </script>
 
 <style>
+  /* Contenedor: "Volver" arriba y el artículo debajo, con aire */
+  .detalle {
+    display: grid;
+    gap: var(--esp-5);
+    padding-block: var(--esp-5);
+  }
+
+  /* Volver como botón píldora: más fácil de tocar en celular */
   .detalle__volver {
+    justify-self: start;
     display: inline-flex;
     align-items: center;
     gap: var(--esp-2);
     min-height: 44px;
-    margin-bottom: var(--esp-3);
-    color: var(--color-enlace);
+    padding: 0 var(--esp-3);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-pildora);
+    background: var(--color-fondo);
+    color: var(--color-texto);
     font-weight: 600;
     text-decoration: none;
+    transition: border-color var(--transicion), color var(--transicion);
   }
 
   .detalle__volver:hover {
-    text-decoration: underline;
+    border-color: var(--color-enlace);
+    color: var(--color-enlace);
+  }
+
+  .detalle__volver:focus-visible {
+    outline: 3px solid var(--color-enlace);
+    outline-offset: 2px;
   }
 
   /* Celular: imagen arriba, información debajo */
@@ -228,9 +247,11 @@ const alErrorImagen =
     min-width: 0;
   }
 
+  /* Sombra y radio grande; la imagen sigue con "contain" para no recortarla */
   .detalle__medio {
     background: var(--color-media);
-    border-radius: var(--radio-m);
+    border-radius: var(--radio-l);
+    box-shadow: var(--sombra-2);
     overflow: hidden;
   }
 
