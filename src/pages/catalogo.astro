@@ -6,13 +6,15 @@ import BarraDeBusqueda from "../components/catalogo/BarraDeBusqueda.astro";
 import CardGrid from "../components/catalogo/CardGrid.astro";
 import Paginacion from "../components/catalogo/Paginacion.astro";
 import Estado from "../components/ui/Estado.astro";
+import Boton from "../components/ui/Boton.astro";
 import { obtenerImagenes } from "../services/api.js";
 
-const porPagina = 3;
+// Elementos por página: los del mockup (una fila de tres tarjetas)
+const POR_PAGINA = 3;
 
 // Si la API falla, obtenerImagenes devuelve los datos de prueba (deRespaldo = true)
 const { imagenes, deRespaldo } = await obtenerImagenes({ porPagina: 12 });
-const total = Math.ceil(imagenes.length / porPagina);
+const paginas = Math.max(1, Math.ceil(imagenes.length / POR_PAGINA));
 
 const centros: string[] = [
   ...new Set(
@@ -42,82 +44,141 @@ const centros: string[] = [
       <Filtros centros={centros} />
     </div>
 
-    {imagenes.length === 0 ? (
-      <Estado tipo="vacio" />
-    ) : (
-      <>
-        {deRespaldo && (
-          <p class="catalogo__aviso" role="status">
-            No pudimos conectar con la NASA. Mostramos imágenes de ejemplo.
-          </p>
-        )}
-        <p class="catalogo__conteo" role="status">
-          <strong>{imagenes.length}</strong>
-          {imagenes.length === 1 ? " imagen encontrada" : " imágenes encontradas"}
-        </p>
-        <div class="catalogo__lista" data-por-pagina={porPagina}>
-          <CardGrid imagenes={imagenes} />
-        </div>
-        <Paginacion actual={1} total={total} />
-      </>
+    {deRespaldo && (
+      <p class="catalogo__aviso" role="status">
+        No pudimos conectar con la NASA. Mostramos imágenes de ejemplo.
+      </p>
     )}
+
+    <div class="catalogo__resultados">
+      <p class="catalogo__conteo" role="status">
+        <strong id="conteo-numero">{imagenes.length}</strong>{" "}
+        <span id="conteo-texto">
+          {imagenes.length === 1 ? "imagen encontrada" : "imágenes encontradas"}
+        </span>
+      </p>
+      <CardGrid imagenes={imagenes} mostrar={POR_PAGINA} />
+      <div id="sin-resultados" hidden={imagenes.length > 0}>
+        <Estado
+          tipo="vacio"
+          titulo="No encontramos imágenes con ese filtro"
+          mensaje='Prueba con otra palabra clave o elige "Centro: Todos".'
+        >
+          <Boton id="limpiar">Ver todas las imágenes</Boton>
+        </Estado>
+      </div>
+      <Paginacion actual={1} total={paginas} />
+    </div>
   </div>
 </Layout>
 
 <script>
-  const lista = document.querySelector<HTMLElement>(".catalogo__lista");
-  const nav = document.querySelector<HTMLElement>(".paginacion");
+  // Todo lo que está dentro de <script> corre en el NAVEGADOR, cuando el visitante usa la página.
+  // Lo de arriba (entre las rayas ---) ya corrió en el build y no existe en el navegador.
+  // TypeScript estricto: <HTMLInputElement> dice qué clase de elemento es y ! promete que existe.
+  const POR_PAGINA = 3; // el mismo número que arriba: tres tarjetas por página
 
-  if (lista) {
-    const porPagina = Number(lista.dataset.porPagina) || 3;
-    const items = Array.from(lista.querySelectorAll<HTMLElement>(".rejilla > li"));
-    const total = Math.max(1, Math.ceil(items.length / porPagina));
-    let actual = 1;
+  // 1. Buscar en la página los elementos que vamos a usar
+  const campo = document.querySelector<HTMLInputElement>("#buscar")!;
+  const filtroCentro = document.querySelector<HTMLSelectElement>("#filtro-centro")!;
+  const items = [...document.querySelectorAll<HTMLLIElement>(".rejilla > li")];
+  const conteoNumero = document.querySelector<HTMLElement>("#conteo-numero")!;
+  const conteoTexto = document.querySelector<HTMLElement>("#conteo-texto")!;
+  const sinResultados = document.querySelector<HTMLElement>("#sin-resultados")!;
+  const limpiar = document.querySelector<HTMLButtonElement>("#limpiar")!;
+  const paginacion = document.querySelector<HTMLElement>(".paginacion")!;
+  const numeros = paginacion.querySelectorAll<HTMLButtonElement>("[data-pagina]");
+  const anterior = paginacion.querySelector<HTMLButtonElement>('[data-ir="anterior"]')!;
+  const siguiente = paginacion.querySelector<HTMLButtonElement>('[data-ir="siguiente"]')!;
+  const estadoActual = paginacion.querySelector<HTMLElement>("[data-estado-actual]")!;
+  const estadoTotal = paginacion.querySelector<HTMLElement>("[data-estado-total]")!;
+  const resultados = document.querySelector<HTMLElement>(".catalogo__resultados")!;
 
-    function mostrar(pagina: number) {
-      actual = Math.min(Math.max(pagina, 1), total);
+  // 2. El estado: lo que eligió el visitante. Todo lo que se ve sale de aquí.
+  // centro "" significa "Centro: Todos" (es el value de esa opción del desplegable)
+  const estado = { texto: "", centro: "", pagina: 1 };
 
-      // Muestra solo las tarjetas de la página actual
-      items.forEach((li, i) => {
-        li.hidden = Math.ceil((i + 1) / porPagina) !== actual;
-      });
+  // 3. Minúsculas y sin tildes, igual que data-buscar en CardGrid
+  function normalizar(texto: string) {
+    return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+  }
 
-      if (!nav) return;
+  // 4. ¿Esta imagen cumple con TODO lo que eligió el visitante?
+  function cumple(item: HTMLLIElement) {
+    const { buscar = "", centro = "" } = item.dataset;
+    const porTexto = buscar.includes(estado.texto);
+    const porCentro = estado.centro === "" || centro === estado.centro;
+    return porTexto && porCentro;
+  }
 
-      // Marca el número activo
-      nav.querySelectorAll<HTMLButtonElement>("[data-pagina]").forEach((boton) => {
-        if (Number(boton.dataset.pagina) === actual) {
-          boton.setAttribute("aria-current", "page");
-        } else {
-          boton.removeAttribute("aria-current");
-        }
-      });
+  // 5. Dibujar: decide qué se ve a partir del estado
+  function mostrar() {
+    const encontrados = items.filter(cumple);
+    const totalPaginas = Math.max(1, Math.ceil(encontrados.length / POR_PAGINA));
+    if (estado.pagina > totalPaginas) estado.pagina = totalPaginas;
 
-      // Activa o desactiva Anterior y Siguiente
-      const anterior = nav.querySelector<HTMLButtonElement>('[data-accion="anterior"]');
-      const siguiente = nav.querySelector<HTMLButtonElement>('[data-accion="siguiente"]');
-      if (anterior) anterior.disabled = actual === 1;
-      if (siguiente) siguiente.disabled = actual === total;
-
-      // Texto "2 de 4" que se ve en móvil
-      const estado = nav.querySelector("[data-estado-actual]");
-      if (estado) estado.textContent = String(actual);
-    }
-
-    nav?.addEventListener("click", (evento) => {
-      const boton = (evento.target as HTMLElement).closest<HTMLButtonElement>("button");
-      if (!boton || boton.disabled) return;
-
-      if (boton.dataset.accion === "anterior") mostrar(actual - 1);
-      else if (boton.dataset.accion === "siguiente") mostrar(actual + 1);
-      else if (boton.dataset.pagina) mostrar(Number(boton.dataset.pagina));
-
-      // Vuelve al inicio de los resultados
-      document.querySelector(".catalogo__conteo")?.scrollIntoView({ block: "start" });
+    // Solo las imágenes de la página actual
+    const desde = (estado.pagina - 1) * POR_PAGINA;
+    const visibles = encontrados.slice(desde, desde + POR_PAGINA);
+    items.forEach((item) => {
+      item.hidden = !visibles.includes(item);
     });
 
-    mostrar(1);
+    // Conteo (role="status": el lector de pantalla lo anuncia) y estado vacío
+    conteoNumero.textContent = String(encontrados.length); // textContent siempre es texto
+    conteoTexto.textContent = encontrados.length === 1 ? "imagen encontrada" : "imágenes encontradas";
+    sinResultados.hidden = encontrados.length > 0;
+
+    // Paginación: esconder los números que sobran y marcar la página actual
+    paginacion.hidden = totalPaginas === 1;
+    numeros.forEach((boton) => {
+      const n = Number(boton.dataset.pagina);
+      boton.parentElement!.hidden = n > totalPaginas; // el <li> que lo contiene
+      if (n === estado.pagina) boton.setAttribute("aria-current", "page");
+      else boton.removeAttribute("aria-current");
+    });
+    anterior.disabled = estado.pagina === 1;
+    siguiente.disabled = estado.pagina === totalPaginas;
+    // Texto "2 de 4" que se ve en el celular
+    estadoActual.textContent = String(estado.pagina);
+    estadoTotal.textContent = String(totalPaginas);
   }
+
+  // 6. Escuchar al visitante: cada evento cambia el estado y vuelve a dibujar
+  campo.addEventListener("input", () => {
+    estado.texto = normalizar(campo.value);
+    estado.pagina = 1; // una búsqueda nueva siempre empieza en la página 1
+    mostrar();
+  });
+
+  // El mockup usa un desplegable "Centro: Todos", no botones: se escucha su "change"
+  filtroCentro.addEventListener("change", () => {
+    estado.centro = filtroCentro.value;
+    estado.pagina = 1;
+    mostrar();
+  });
+
+  // Un solo escuchador para todos los botones de la paginación (delegación de eventos)
+  paginacion.addEventListener("click", (evento) => {
+    const boton = (evento.target as HTMLElement).closest("button");
+    if (!boton || boton.disabled) return;
+    if (boton.dataset.pagina) estado.pagina = Number(boton.dataset.pagina);
+    if (boton.dataset.ir === "anterior") estado.pagina -= 1;
+    if (boton.dataset.ir === "siguiente") estado.pagina += 1;
+    mostrar();
+    resultados.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // «Ver todas las imágenes»: borra la búsqueda y deja el filtro en "Todos"
+  limpiar.addEventListener("click", () => {
+    campo.value = "";
+    filtroCentro.value = "";
+    Object.assign(estado, { texto: "", centro: "", pagina: 1 });
+    mostrar();
+    campo.focus(); // el botón desaparece: el foco vuelve al buscador
+  });
+
+  mostrar();
 </script>
 
 <style>
@@ -149,6 +210,11 @@ const centros: string[] = [
     border-radius: var(--radio-s);
     color: var(--color-texto);
     font-size: var(--texto-s);
+  }
+
+  /* Al cambiar de página se sube aquí; el margen deja ver el encabezado */
+  .catalogo__resultados {
+    scroll-margin-top: 8rem;
   }
 
   .catalogo__conteo {

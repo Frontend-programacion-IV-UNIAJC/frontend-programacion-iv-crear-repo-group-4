@@ -1,7 +1,9 @@
 ---
 // Paginacion.astro
 // Solo dibuja los botones. El cambio de página lo hace el script de
-// catalogo.astro, que usa data-accion, data-pagina y data-estado-actual.
+// catalogo.astro, que usa data-ir, data-pagina, data-estado-actual y data-estado-total.
+// Se dibuja siempre (aunque haya una página) para que el script la encuentre;
+// con una sola página llega con hidden y el script decide si se muestra.
 interface Props {
   actual?: number;
   total?: number;
@@ -14,39 +16,37 @@ const { actual = 1, total = 3 } = Astro.props;
 const paginas = Array.from({ length: total }, (_, i) => i + 1);
 ---
 
-{total > 1 && (
-  <nav class="paginacion" aria-label="Páginas del catálogo">
-    <button class="paginacion__boton" type="button" data-accion="anterior" disabled={actual === 1}>
-      Anterior
+<nav class="paginacion" aria-label="Páginas del catálogo" hidden={total <= 1}>
+  <button class="paginacion__boton" type="button" data-ir="anterior" disabled={actual === 1}>
+    Anterior
+  </button>
+
+  <!-- Móvil: solo el estado -->
+  <span class="paginacion__estado">
+    <span class="solo-lectores">Página </span><span data-estado-actual>{actual}</span> de <span data-estado-total>{total}</span>
+  </span>
+
+  <!-- Escritorio: números -->
+  <ol class="paginacion__lista">
+    {paginas.map((n) => (
+      <li>
+        <button
+          class="paginacion__boton paginacion__numero"
+          type="button"
+          data-pagina={n}
+          aria-current={n === actual ? "page" : undefined}
+          aria-label={`Página ${n}`}
+        >
+          {n}
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  <button class="paginacion__boton" type="button" data-ir="siguiente" disabled={actual === total}>
+    Siguiente
     </button>
-
-    <!-- Móvil: solo el estado -->
-    <span class="paginacion__estado">
-      <span class="solo-lectores">Página </span><span data-estado-actual>{actual}</span> de {total}
-    </span>
-
-    <!-- Escritorio: números -->
-    <ol class="paginacion__lista">
-      {paginas.map((n) => (
-        <li>
-          <button
-            class="paginacion__boton paginacion__numero"
-            type="button"
-            data-pagina={n}
-            aria-current={n === actual ? "page" : undefined}
-            aria-label={`Página ${n}`}
-          >
-            {n}
-          </button>
-        </li>
-      ))}
-    </ol>
-
-    <button class="paginacion__boton" type="button" data-accion="siguiente" disabled={actual === total}>
-      Siguiente
-    </button>
-  </nav>
-)}
+</nav>
 
 <style>
   .paginacion {

@@ -33,6 +33,19 @@ const hayKeywords = Array.isArray(keywords) && keywords.length > 0;
       onerror={`this.onerror=null;this.src='${fallback}'`}
     />
     {sinMiniatura && <span class="tarjeta__aviso">Imagen no disponible</span>}
+
+    <!-- Corazón: el script de abajo lo marca al cargar y lo alterna al tocarlo -->
+    <button
+      class="tarjeta__favorito"
+      type="button"
+      aria-label={`Guardar ${titulo} en favoritos`}
+      aria-pressed="false"
+      data-id={id}
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+      </svg>
+    </button>
   </div>
 
   <div class="tarjeta__cuerpo">
@@ -58,6 +71,28 @@ const hayKeywords = Array.isArray(keywords) && keywords.length > 0;
     <span class="tarjeta__leer" aria-hidden="true">Leer más</span>
   </div>
 </article>
+
+<script>
+  // Astro incluye este script UNA sola vez por página, aunque haya 12 tarjetas.
+  // Por eso busca TODOS los corazones de la página.
+  import { leerFavoritos, alternarFavorito } from "../../scripts/favoritos.js";
+
+  const guardados = leerFavoritos();
+
+  // <HTMLButtonElement> le dice a TypeScript que son botones (y que tienen dataset)
+  document.querySelectorAll<HTMLButtonElement>(".tarjeta__favorito").forEach((boton) => {
+    const id = boton.dataset.id ?? ""; // ?? "": si faltara el data-id, usa texto vacío
+
+    // Al cargar: pintar los que ya estaban guardados
+    boton.setAttribute("aria-pressed", String(guardados.includes(id)));
+
+    // Al hacer clic: guardar o quitar, y actualizar el botón
+    boton.addEventListener("click", () => {
+      const guardada = alternarFavorito(id);
+      boton.setAttribute("aria-pressed", String(guardada));
+    });
+  });
+</script>
 
 <style>
   .tarjeta {
@@ -86,6 +121,44 @@ const hayKeywords = Array.isArray(keywords) && keywords.length > 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Encima del enlace que cubre la tarjeta (z-index 1): el clic no abre el detalle */
+  .tarjeta__favorito {
+    position: absolute;
+    top: var(--esp-2);
+    right: var(--esp-2);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-pildora);
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    cursor: pointer;
+    transition: border-color var(--transicion), color var(--transicion);
+  }
+
+  .tarjeta__favorito:hover {
+    border-color: var(--color-enlace);
+  }
+
+  .tarjeta__favorito:focus-visible {
+    outline: 3px solid var(--color-enlace);
+    outline-offset: 2px;
+  }
+
+  /* Guardada: el corazón se rellena. El estado lo dice aria-pressed, no una clase. */
+  .tarjeta__favorito[aria-pressed="true"] {
+    color: var(--color-marca);
+    border-color: var(--color-marca);
+  }
+
+  .tarjeta__favorito[aria-pressed="true"] svg {
+    fill: currentColor;
   }
 
   .tarjeta__aviso {

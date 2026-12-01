@@ -15,14 +15,27 @@ interface Imagen {
 
 interface Props {
   imagenes: Imagen[];
+  mostrar?: number; // cuántas se ven al cargar; el resto llega con hidden
 }
 
-const { imagenes } = Astro.props;
+const { imagenes, mostrar = imagenes.length } = Astro.props;
+
+// Minúsculas y sin tildes: así "Nébula" y "nebula" se encuentran igual.
+// El script del catálogo usa la misma función sobre lo que escribe el visitante.
+const normalizar = (texto: string) =>
+  texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 ---
 
 <ul class="rejilla">
-  {imagenes.map((imagen) => (
-    <li>
+  {imagenes.map((imagen, i) => (
+    <li
+      hidden={i >= mostrar}
+      data-id={imagen.id}
+      data-centro={imagen.centro ?? ""}
+      data-buscar={normalizar(
+        [imagen.titulo, ...(imagen.keywords ?? []), imagen.centro ?? ""].join(" ")
+      )}
+    >
       <Card imagen={imagen} />
     </li>
   ))}

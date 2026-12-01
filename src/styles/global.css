@@ -142,3 +142,8 @@ padding-left: var(--esp-3);
     color: var(--color-marca);
     margin: 0 0 var(--esp-2);
 }
+/* hidden siempre esconde, aunque la clase del elemento tenga display: flex o grid.
+   Sin esta regla, el JavaScript pone hidden y el elemento sigue visible. */
+[hidden] {
+    display: none !important;
+}
