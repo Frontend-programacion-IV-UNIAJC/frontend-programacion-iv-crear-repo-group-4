@@ -1,13 +1,16 @@
 ---
-
-// index.astro---
+// index.astro
+// La portada muestra las 3 imágenes más recientes del mismo listado que el catálogo,
+// así cada tarjeta abre su detalle y su corazón aparece en Favoritos.
 import Layout from "../layouts/Layout.astro";
 import Boton from "../components/ui/Boton.astro";
 import CardGrid from "../components/catalogo/CardGrid.astro";
-import { imagenesOrdenadas } from "../data/datos-de-prueba.js";
+import { obtenerImagenes } from "../services/api.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
-const destacadas = imagenesOrdenadas.slice(0, 3);
+// Se piden las mismas 12 que usan el catálogo, el detalle y favoritos (mismos id)
+const { imagenes } = await obtenerImagenes({ porPagina: 12 });
+const destacadas = imagenes.slice(0, 3);
 ---
 
 <Layout
