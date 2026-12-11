@@ -21,9 +21,9 @@ Modo móvil, sobre la página publicada. Un informe HTML por página en `lightho
  
 | Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO | Informe |
 | --- | --- | --- | --- | --- | --- |
-| Inicio | | | | | lighthouse/inicio.html |
-| Catálogo | | | | | lighthouse/catalogo.html |
-| Detalle | | | | | lighthouse/detalle.html |
-| Favoritos | | | | | lighthouse/favoritos.html |
-| Contacto | | | | | lighthouse/contacto.html |
-| Acerca de | | | | | lighthouse/acerca-de.html |
+| Inicio | 100 | 96 | 100 | 100 | [inicio.html](lighthouse/inicio.html) |
+| Catálogo | 98 | 97 | 100 | 100 | [catalogo.html](lighthouse/catalogo.html) |
+| Detalle | 88 | 96 | 100 | 100 | [detalle.html](lighthouse/detalle.html) |
+| Favoritos | 100 | 96 | 100 | 100 | [favoritos.html](lighthouse/favoritos.html) |
+| Contacto | 100 | 96 | 100 | 100 | [contacto.html](lighthouse/contacto.html) |
+| Acerca de | 100 | 95 | 100 | 100 | [acerca-de.html](lighthouse/acerca-de.html) |

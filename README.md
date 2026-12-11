@@ -106,12 +106,12 @@ Medido con Lighthouse en modo móvil, sobre el sitio publicado:
  
 | Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
 | --- | --- | --- | --- | --- |
-| Inicio | | | | |
-| Catálogo | | | | |
-| Detalle | | | | |
-| Favoritos | | | | |
-| Contacto | | | | |
-| Acerca de | | | | |
+| Inicio | 100 | 96 | 100 | 100 |
+| Catálogo | 98 | 97 | 100 | 100 |
+| Detalle | 88 | 96 | 100 | 100 |
+| Favoritos | 100 | 96 | 100 | 100 |
+| Contacto | 100 | 96 | 100 | 100 |
+| Acerca de | 100 | 95 | 100 | 100 |
  
 Informes completos en [docs/evidencias](docs/evidencias/).
  
