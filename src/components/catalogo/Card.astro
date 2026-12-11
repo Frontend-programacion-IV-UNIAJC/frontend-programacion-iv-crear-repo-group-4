@@ -2,9 +2,16 @@
 // Card.astro
 // Resumen de una imagen: la recibe por props, no va a buscar datos.
 import Etiqueta from "../ui/Etiqueta.astro";
+import type { Imagen } from "../../services/api.js";
+
+interface Props {
+  imagen: Imagen;
+  prioridad?: boolean;
+}
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
-const { imagen } = Astro.props;
+// prioridad: las primeras tarjetas se ven al abrir, así que no esperan (loading="eager").
+const { imagen, prioridad = false } = Astro.props;
 const { id, titulo, descripcion, fecha, centro, keywords = [], miniatura } = imagen;
 
 // Datos vacíos (briefing 4.4)
@@ -28,7 +35,7 @@ const hayKeywords = Array.isArray(keywords) && keywords.length > 0;
       alt={sinMiniatura ? "" : `Imagen astronómica: ${titulo}`}
       width="400"
       height="300"
-      loading="lazy"
+      loading={prioridad ? "eager" : "lazy"}
       decoding="async"
       onerror={`this.onerror=null;this.src='${fallback}'`}
     />

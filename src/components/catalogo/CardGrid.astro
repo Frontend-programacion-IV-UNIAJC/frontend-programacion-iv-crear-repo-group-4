@@ -2,16 +2,7 @@
 // CardGrid.astro
 // Rejilla de tarjetas: recibe la lista por props, no va a buscar datos.
 import Card from "./Card.astro";
-
-interface Imagen {
-  id: string;
-  titulo: string;
-  descripcion?: string | null;
-  fecha?: string | null;
-  centro?: string | null;
-  keywords?: string[];
-  miniatura?: string | null;
-}
+import type { Imagen } from "../../services/api.js";
 
 interface Props {
   imagenes: Imagen[];
@@ -36,7 +27,7 @@ const normalizar = (texto: string) =>
         [imagen.titulo, ...(imagen.keywords ?? []), imagen.centro ?? ""].join(" ")
       )}
     >
-      <Card imagen={imagen} />
+      <Card imagen={imagen} prioridad={i < Math.min(3, mostrar)} />
     </li>
   ))}
 </ul>
