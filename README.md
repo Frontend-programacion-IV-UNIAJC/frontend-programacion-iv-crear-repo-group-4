@@ -16,6 +16,10 @@ truncado de metadatos en el frontend.
 | --- | --- | --- |
 | Texto libre sobre el **título**, las **palabras clave** (keywords) y el **centro** de cada imagen. Sin importar mayúsculas ni tildes, mientras se escribe | **Centro de la NASA** (JPL, GSFC, MSFC…) con el desplegable "Centro: Todos", como en el mockup. Se combina con el buscador | El **id** de cada imagen marcada con el corazón (en la tarjeta o con "♡ Guardar" en el detalle), en el `localStorage` del navegador con la clave `bitacora:favoritos` |
 
+- **Paginación:** 3 imágenes por página (una fila del mockup), con números, Anterior y Siguiente. Al buscar o filtrar vuelve a la página 1; con una sola página se esconde.
+- **Conteo y estado vacío:** el conteo cambia con cada búsqueda; sin resultados aparece el estado vacío con "Ver todas las imágenes", que limpia todo.
+- **Favoritos:** sobreviven a una recarga; en `/favoritos` se ven solo las guardadas y quitar una la esconde sin recargar.
+
 ## Qué problema resuelve
  
 Quien explora imágenes astronómicas suele encontrar textos larguísimos sin jerarquía y fotos
@@ -33,10 +37,6 @@ completo para cuando se necesita.
 | --- | --- | --- |
 | HENRY VALENCIA LOPEZ | [Hvalencia0614](https://github.com/Hvalencia0614) | Páginas de contacto, acerca de y 404; mejoras de estilos; documentación |
 | LISEHD ANGELICA ZARATE MARTINEZ | [lzaratem](https://github.com/lzaratem) | Conexión con la API, catálogo, buscador, filtro, paginación, favoritos y publicación |
-
-- **Paginación:** 3 imágenes por página (una fila del mockup), con números, Anterior y Siguiente. Al buscar o filtrar vuelve a la página 1; con una sola página se esconde.
-- **Conteo y estado vacío:** el conteo cambia con cada búsqueda; sin resultados aparece el estado vacío con "Ver todas las imágenes", que limpia todo.
-- **Favoritos:** sobreviven a una recarga; en `/favoritos` se ven solo las guardadas y quitar una la esconde sin recargar.
 
 ## Rutas
 
@@ -141,6 +141,7 @@ src/
 ├── pages/        index, catalogo, catalogo/[id], favoritos, contacto, acerca-de, 404, estados
 ├── scripts/      favoritos.js (localStorage)
 ├── services/     api.js (todo lo que habla con la NASA)
-├──  styles/       variables.css, global.css
-└── docs/         briefing, acta, wireframe, mockup, prototipo, guía de interfaz y evidencias
+└── styles/       variables.css, global.css
+
+docs/             briefing, acta, wireframe, mockup, prototipo, guía de interfaz y evidencias
 ```
