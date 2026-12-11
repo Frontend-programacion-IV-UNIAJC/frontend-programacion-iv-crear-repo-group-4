@@ -1,6 +1,10 @@
 ---
 // Etiqueta.astro
 // Píldora de metadato: palabra clave (neutro) o centro de la NASA (marca).
+interface Props {
+  tono?: "neutro" | "marca";
+}
+
 const { tono = "neutro" } = Astro.props;
 ---
 

@@ -1,6 +1,9 @@
 ---
 // Footer.astro
 // Créditos y enlaces secundarios. El crédito a la API no es opcional.
+// Sin props: el Footer es el mismo en todas las páginas.
+interface Props {}
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
 const anio = new Date().getFullYear();
 ---

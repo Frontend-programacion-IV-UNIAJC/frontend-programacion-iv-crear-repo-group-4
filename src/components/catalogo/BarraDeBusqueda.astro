@@ -1,6 +1,10 @@
 ---
 // BarraDeBusqueda.astro
 // El script de catalogo.astro escucha el campo #buscar (evento input).
+interface Props {
+  placeholder?: string;
+}
+
 const { placeholder = "Buscar nebulosas..." } = Astro.props;
 ---
 
