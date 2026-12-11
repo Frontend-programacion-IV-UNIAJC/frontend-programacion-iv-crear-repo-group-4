@@ -193,8 +193,7 @@ const asuntos = [
   }
 
   campos.forEach((campo) => {
-    // Se avisa al salir del campo; si ya tenía error, se corrige mientras escribe
-    campo.addEventListener("blur", () => validar(campo));
+    // Los errores salen al enviar; si el campo ya tiene error, se corrige mientras escribe
     campo.addEventListener("input", () => {
       if (campo.getAttribute("aria-invalid") === "true") validar(campo);
     });
