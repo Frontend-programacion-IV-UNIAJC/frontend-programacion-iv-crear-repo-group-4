@@ -44,7 +44,7 @@ h2 {
 }
 
 h3 {
-    font-size: var(--texto-M);
+    font-size: var(--texto-m);
 }
 
 @media (min-width: 768px){
