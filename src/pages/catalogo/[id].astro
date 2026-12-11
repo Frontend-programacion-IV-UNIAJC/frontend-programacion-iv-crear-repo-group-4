@@ -261,6 +261,14 @@ const alErrorImagen =
     margin-bottom: var(--esp-3);
   }
 
+  /* Guardada: el estado lo dice aria-pressed, no una clase. :global porque el botón
+     lo dibuja el componente Boton, que tiene sus propios estilos. */
+  .detalle__cabecera :global([aria-pressed="true"]) {
+    border-color: var(--color-marca);
+    background: var(--color-marca-suave);
+    color: var(--color-texto); /* marca-oscuro no se lee sobre el fondo oscuro */
+  }
+
   .detalle__titulo {
     flex: 1 1 14rem;
     margin: 0;
