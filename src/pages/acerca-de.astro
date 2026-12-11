@@ -1,0 +1,227 @@
+---
+// acerca-de.astro
+// Qué es el proyecto, cómo se usa, de dónde salen los datos y quién lo hizo.
+import Layout from "../layouts/Layout.astro";
+import Boton from "../components/ui/Boton.astro";
+import Etiqueta from "../components/ui/Etiqueta.astro";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
+
+const pasos = [
+  {
+    titulo: "Busca",
+    texto: "Escribe una palabra clave, como nebulosa o galaxia, y la lista se ajusta mientras escribes.",
+  },
+  {
+    titulo: "Filtra",
+    texto: "Elige un centro de la NASA para ver solo las imágenes que salieron de él.",
+  },
+  {
+    titulo: "Abre",
+    texto: "Entra a una imagen para ver su detalle: fecha, centro de origen y palabras clave.",
+  },
+  {
+    titulo: "Guarda",
+    texto: "Toca el corazón y la imagen queda en tus favoritos, dentro de tu navegador y sin crear una cuenta.",
+  },
+];
+
+const tecnologias = ["Astro", "JavaScript", "CSS propio", "API de imágenes de la NASA", "GitHub Pages"];
+
+const integrantes = ["Henry Valencia", "Lisehd Zarate"];
+const iniciales = (nombre: string) =>
+  nombre
+    .split(" ")
+    .map((parte) => parte[0])
+    .join("");
+---
+
+<Layout
+  titulo="Acerca de — Bitácora Espacial"
+  descripcion="Qué es Bitácora Espacial, cómo se usa, de dónde vienen las imágenes y quiénes la hicieron."
+  activo="acerca"
+>
+  <section class="contenedor">
+    <p class="rotulo">Acerca de</p>
+    <h1>Un archivo astronómico pensado para explorar</h1>
+    <p class="entrada">
+      Bitácora Espacial es una galería de imágenes astronómicas de los centros de la NASA. Muestra
+      primero miniaturas ligeras, con la fecha, el centro de origen y las palabras clave a la
+      vista, para que encuentres lo que buscas sin esperar ni leer de más.
+    </p>
+
+    <!-- ============ Cómo funciona ============ -->
+    <section class="bloque" aria-labelledby="como-titulo">
+      <h2 id="como-titulo">Cómo se usa</h2>
+      <ol class="pasos">
+        {pasos.map((paso, i) => (
+          <li class="paso">
+            <span class="paso__numero" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3>{paso.titulo}</h3>
+              <p>{paso.texto}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- ============ Datos y créditos ============ -->
+    <section class="bloque" aria-labelledby="datos-titulo">
+      <h2 id="datos-titulo">De dónde vienen las imágenes</h2>
+      <p class="texto">
+        Todas las imágenes y sus metadatos vienen de la
+        <a href="https://images-api.nasa.gov" rel="noopener">API de imágenes de la NASA</a>, una API
+        pública y gratuita. Este proyecto no está afiliado ni respaldado por la NASA.
+      </p>
+    </section>
+
+    <!-- ============ Tecnología ============ -->
+    <section class="bloque" aria-labelledby="tec-titulo">
+      <h2 id="tec-titulo">Con qué está hecho</h2>
+      <ul class="etiquetas" aria-label="Tecnologías usadas">
+        {tecnologias.map((t) => (
+          <li><Etiqueta>{t}</Etiqueta></li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- ============ Equipo ============ -->
+    <section class="bloque" aria-labelledby="equipo-titulo">
+      <h2 id="equipo-titulo">El equipo</h2>
+      <p class="texto">
+        Proyecto académico de Programación IV, UNIAJC, 2026-2. Desarrollado por el Grupo 8.
+      </p>
+      <ul class="equipo">
+        {integrantes.map((nombre) => (
+          <li class="persona">
+            <span class="persona__iniciales" aria-hidden="true">{iniciales(nombre)}</span>
+            <span class="persona__nombre">{nombre}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- ============ Salidas ============ -->
+    <div class="acciones">
+      <Boton href={`${base}catalogo`} tamano="grande">Explorar el catálogo</Boton>
+      <Boton href={`${base}contacto`} variante="secundario" tamano="grande">Escríbenos</Boton>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .entrada,
+  .texto {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+  }
+
+  .bloque {
+    margin-top: var(--esp-6);
+  }
+
+  .texto a {
+    color: var(--color-enlace);
+  }
+
+  /* Pasos */
+  .pasos {
+    display: grid;
+    gap: var(--esp-3);
+    margin: var(--esp-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .pasos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .paso {
+    display: flex;
+    gap: var(--esp-3);
+    padding: var(--esp-4);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-m);
+  }
+
+  .paso__numero {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    font-weight: 700;
+    color: var(--color-enlace);
+    background: var(--color-marca-suave);
+    border: 1px solid var(--color-marca-borde);
+    border-radius: 50%;
+  }
+
+  .paso h3 {
+    margin: 0 0 var(--esp-1);
+  }
+
+  .paso p {
+    margin: 0;
+    font-size: var(--texto-s);
+    color: var(--color-texto-suave);
+  }
+
+  /* Tecnologías */
+  .etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    margin: var(--esp-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Equipo */
+  .equipo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-3);
+    margin: var(--esp-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .persona {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    padding: var(--esp-3) var(--esp-4);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-m);
+  }
+
+  .persona__iniciales {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--color-marca);
+    border-radius: 50%;
+  }
+
+  .persona__nombre {
+    font-weight: 600;
+  }
+
+  /* Botones finales */
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-3);
+    margin-top: var(--esp-6);
+  }
+</style>

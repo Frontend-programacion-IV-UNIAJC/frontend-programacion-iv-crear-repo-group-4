@@ -1,0 +1,66 @@
+---
+// 404.astro
+// Astro la construye como 404.html y GitHub Pages la muestra cuando la ruta no existe.
+import Layout from "../layouts/Layout.astro";
+import Boton from "../components/ui/Boton.astro";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
+---
+
+<Layout
+  titulo="Página no encontrada — Bitácora Espacial"
+  descripcion="La página que buscas no existe o cambió de lugar."
+>
+  <section class="contenedor perdida">
+    <!-- Decorativo: un planeta con su órbita y una estrella que se alejó -->
+    <svg class="perdida__dibujo" viewBox="0 0 200 200" width="160" height="160" fill="none" aria-hidden="true">
+      <ellipse cx="100" cy="100" rx="88" ry="28" stroke="var(--color-marca-borde)" stroke-width="2" transform="rotate(-20 100 100)" />
+      <circle cx="100" cy="100" r="40" fill="var(--color-marca-suave)" stroke="var(--color-marca)" stroke-width="2" />
+      <path d="M72 92c10-6 22-6 32 0M70 112c14-8 30-8 46 0" stroke="var(--color-marca-borde)" stroke-width="2" stroke-linecap="round" />
+      <circle cx="168" cy="52" r="5" fill="var(--color-enlace)" />
+      <circle cx="30" cy="40" r="2" fill="var(--color-texto-tenue)" />
+      <circle cx="40" cy="165" r="3" fill="var(--color-texto-tenue)" />
+      <circle cx="175" cy="150" r="2" fill="var(--color-texto-tenue)" />
+    </svg>
+
+    <p class="rotulo">Error 404</p>
+    <h1>Esta página se perdió en el espacio</h1>
+    <p class="perdida__texto">
+      La dirección que abriste no existe o cambió de lugar. Puedes volver al inicio o seguir
+      explorando el catálogo de imágenes.
+    </p>
+
+    <div class="perdida__acciones">
+      <Boton href={base} tamano="grande">Volver al inicio</Boton>
+      <Boton href={`${base}catalogo`} variante="secundario" tamano="grande">Ir al catálogo</Boton>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .perdida {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: var(--esp-6);
+    padding-bottom: var(--esp-6);
+  }
+
+  .perdida__dibujo {
+    margin-bottom: var(--esp-4);
+  }
+
+  .perdida__texto {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+  }
+
+  .perdida__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--esp-3);
+    margin-top: var(--esp-3);
+  }
+</style>
